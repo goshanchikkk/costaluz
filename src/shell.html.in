@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzE1MjkzNCIvPjxwYXRoIGZpbGw9IiNmZmNhNTIiIGQ9Ik0xMCAzNWEyMiAyMiAwIDEgMSA0NCAwek04IDM4aDQ4bC0zIDVIMTF6TTE0IDQ2aDM2bC02IDVIMjB6Ii8+PC9zdmc+">
+<title>Costa Luz — Город у океана</title>
+<style>
+/*styles*/</style></head>
+<body>
+<div id="shade"></div>
+<div id="front" hidden>
+ <div id="frontContent">
+  <div class="eyebrow"><svg id="mark" viewBox="0 0 48 32" fill="currentColor"><path d="M4 20a20 20 0 1 1 40 0zM1 22h46l-2 3H3zM6 27h36l-4 3H10z"/></svg>Город у океана</div>
+  <h1>COSTA<span>LUZ</span></h1>
+  <div id="frontBtns">
+   <button id="launch" class="primary">Играть <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M1 12h22m-9-9 9 9-9 9"/></svg></button>
+   <button id="friendShare" class="option" title="Создать копию игры без сохранений">Поделиться <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"/></svg></button>
+   <button id="help" class="option">Управление <kbd>H</kbd></button>
+  </div>
+ </div>
+ <div id="frontFoot"><div class="tools"><button id="quality"></button><button id="sound"></button><button id="full">На весь экран</button></div><div>Открытый мир &nbsp; / &nbsp; Версия 1.2</div></div>
+</div>
+<div id="hud" hidden>
+ <div id="account"><span id="coins"></span><span class="amount" id="balance"></span></div>
+ <div id="nav"></div><div id="compass" hidden><span id="north">↑</span><span id="meters"></span></div>
+ <canvas width="380" height="380" id="minimap"></canvas><div id="location"></div>
+ <div id="tip"></div><div id="speed" hidden><span id="vname"></span><b id="kph">0</b> км/ч<div id="speedline"><div id="speedfill"></div></div></div>
+ <div id="prompt"></div><div id="toast"></div>
+</div>
+<section hidden id="studio" aria-label="Фоторежим">
+<header><b>Фоторежим</b><small>Поворот мышью с зажатой левой кнопкой · Зум колёсиком</small><button id="finish">Назад &nbsp; Esc</button></header>
+<footer>
+<button id="format" title="Изменить формат кадра">2.39 ∶ 1</button>
+<div id="focusTools"><label>Размытие <input id="defocus" type="range" min="0" max="6" step=".05" value="2.65"></label><label>Экспозиция <input id="brightness" type="range" min="-1.6" max="1.6" step=".05" value="0"></label></div>
+<button id="snap">Сохранить PNG &nbsp; ↵</button>
+</footer></section>
+<div id="overlay" hidden><section id="modal"><div id="modalTitle"><h2 id="title"></h2><button id="close">Закрыть &nbsp; ×</button></div><div id="panel"></div></section></div>
+<div id="load"><div id="loadtext">Загружаем Коста-Лус…</div><div id="loader"></div></div>
+<a hidden id="save" download="CostaLuz.zip" href="./CostaLuz.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать игру <small>ZIP</small></a>
+<script>document.getElementById('save').hidden=!location.protocol.startsWith('http')</script>
+<dialog id="friendDialog" aria-labelledby="shareTitle">
+<header><h2 id="shareTitle">Игра для друга</h2><button id="friendClose" aria-label="Закрыть" autofocus>×</button></header>
+<p id="friendResult"></p>
+<label for="friendMessage">Текст для сообщения</label>
+<textarea id="friendMessage" readonly>Держи Costa Luz! Распакуй архив на компьютере, открой CostaLuz.html в Chrome или Edge и нажми «Играть». Нажми E, чтобы сесть в красную машину.</textarea>
+<footer><button id="friendCopy" class="smallbtn">Скопировать текст</button><button id="friendRetry" class="smallbtn">Скачать ещё раз</button></footer>
+</dialog>
+<script>/*game*/</script>
+<!-- Costa Luz. Карты поверхности и панорама от Poly Haven, CC0. 
+/*license*/ -->
+</body></html>
