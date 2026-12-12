@@ -1,8 +1,4 @@
-let rooms=new Map(),interior=null,furniture=[]
-room.background=color(0xffe6c6)
-room.add(new T.HemisphereLight(0xffe7d6,0xc0aac3,1.23))
-let mainLight=new T.PointLight(0xffcd92,41,20,1.77);mainLight.position.set(1,4,0);room.add(mainLight)
-let fill=new T.DirectionalLight(0xd4e7ff,1.06);fill.position.set(-4,7,3);room.add(fill)
+const rooms=new Map()
 let roomArt=[]
 for(let j=0;j<5;j++){
  let t=drawtex(384,384,(c,w,h)=>{
@@ -17,31 +13,25 @@ for(let j=0;j<5;j++){
 }
 function getRoom(idx){
  if(rooms.has(idx))return rooms.get(idx)
- const [name,kind,bg,fg,shade]=places[idx],style=idx%6,theme=color(bg),cream=0xffeed9,trim=0x392b2c,teal=0x184449
- let p=group(room),b=new Batch(),obstacles=[]
+ const [name,kind,bg,fg,shade]=places[idx],style=[0,0,2,3,1,5,0,4,0,5][idx-12]??idx%6,theme=color(bg),cream=0xffeed9,trim=0x392b2c,teal=0x184449
+ let p=new T.Group(),b=new Batch(),obstacles=[]
  function block(x,z,w,d){obstacles.push({x,z,w:w*.5,d:d*.5})}
- b.plane([1,3,5].includes(style)?wood:pavement,[1,3,5].includes(style)?0xffe6c6:pavementColor,0,0,0,16.3,14.4,0,-pi/2)
- b.box(plain,cream,0,5.25,0,16.4,.21,14.3)
+ b.plane([1,3,5].includes(style)?wood:pavement,[1,3,5].includes(style)?0xffe6c6:pavementColor,0,.024,0,16.3,14.4,0,-pi/2)
+ const loft=[0,6,20].includes(idx);b.box(plain,cream,0,loft?7.28:3.88,0,16.4,.16,14.3)
  for(let i=0;i<4;i++){
   let r=i*pi/2,w=i%2?14.18:16.19,d=i%2?8:7
-  b.frame(0,0,r);b.box(style===1&&i===0?brick:stucco,i===0?shade:cream,0,2.573,-d,w,5.188,.206)
+  if(i===2)continue
+  b.frame(0,0,r);b.box(style===1&&i===0?brick:stucco,i===0?shade:cream,0,loft?3.6:1.9,-d,w,loft?7.24:3.8,.206)
   b.box(plain,trim,0,.127,-d+.128,w,.25,.07)
-  b.box(plain,theme,0,4.81,-d+.17,w,.281,.146)
-  b.box(lit,color(0xffbb72).multiplyScalar(3.),0,4.632,-d+.17,w,.061,.16)
-  if(i===2){
-   b.box(steel,trim,0,1.522,-6.84,2.175,3.027,.149)
-   b.box(glass,0x68a6ac,0,1.437,-6.743,1.913,2.802,.061)
-   b.box(steel,0xe7bd6e,0,1.411,-6.672,.066,2.798,.09)
-   b.plane(lettering('ВЫХОД','#08866c'),0xffffff,0,3.443,-6.806,1.92,.511)
-   for(let s of [-1,1])windows(b,facades[2],4.354*s,2.11,-6.873,5.831,3.625,3,1)
-  }
+  b.box(plain,theme,0,3.65,-d+.17,w,.281,.146)
+  b.box(lit,color(0xffbb72).multiplyScalar(3.),0,3.497,-d+.17,w,.061,.16)
   if(i===1||i===3)for(let k=-1;k<=1;k++){
    let x=k*3.74;b.box(plain,trim,x,2.617,-7.816,2.515,2.515,.116)
    b.plane(roomArt[(idx+i+k)%5],0xffffff,x,2.617,-7.744,2.347,2.347)
   }
  }
- b.frame();b.box(plain,trim,0,3.278,-6.797,6.872,1.728,.134)
- b.plane(lettering(name,bg,fg),0xffffff,0,3.275,-6.722,6.586,1.573)
+ b.frame();b.box(plain,trim,0,2.799,-6.797,6.872,1.728,.134)
+ b.plane(lettering(name,bg,fg),0xffffff,0,2.79,-6.722,6.586,1.573)
  function sofa(x,z,w,r=0){
   b.frame(x,z,r)
   b.box(plain,theme,0,.375,0,w,.519,.971)
@@ -57,12 +47,12 @@ function getRoom(idx){
   b.ball(leaves,pick([0x4c8830,0x28573a,0x75a249]),x+.231*sin(t),1.346+range(0,.45),z+.231*cos(t),.163,range(.541,.878),.073,t,range(.261,.88))}
   b.shadow(x,.012,z,2.266,2.266);block(x,z,.951,.951)
  }
- for(let s of [-1,1]){plant(6.841*s,5.609);plant(6.639*s,-5.671)}
+ if(!loft)for(let s of [-1,1]){plant(6.841*s,5.609);plant(6.639*s,-5.671)}
  for(let x of [-4,0,4])for(let z of [-3.6,1.4]){
-  b.cylinder(steel,trim,x,4.695,z,.018,.956)
-  b.add(new T.CylinderGeometry(.243,.544,.38,24),plain,style===1?teal:theme,x,4.204,z)
-  b.cylinder(lit,color(0xffce8a).multiplyScalar(5.2),x,4.021,z,.525,.054)
-  sprite(p,x,3.984,z,2.66,0xffce88,.39)
+  b.cylinder(steel,trim,x,3.97,z,.018,.956)
+  b.add(new T.CylinderGeometry(.243,.544,.38,24),plain,style===1?teal:theme,x,3.466,z)
+  b.cylinder(lit,color(0xffce8a).multiplyScalar(5.2),x,3.285,z,.525,.054)
+  sprite(p,x,3.246,z,2.66,0xffce88,.39)
  }
  let cx=style===2||style===5?-3.16:0,cz=-4.087
  if(style!==5){
@@ -74,7 +64,30 @@ function getRoom(idx){
   b.shadow(cx,.019,cz,8.392,2.89)
   block(cx,cz,5.463,1.333)
  }
- if(style===0||style===5){
+ if(loft){
+   sofa(0,1.44,4.2);plant(-3.3,1.44)
+   for(let i=0;i<18;i++)b.box(wood,0xe9c69c,6.4,(i+1)*.095,2.82-i/3,2.61,(i+1)*.19,.343)
+   b.box(plain,cream,0,3.31,-5,15.92,.22,4)
+   b.line(steel,0xeec47d,5,1.04,3,5,4.32,-3,.067)
+   for(let j=0;j<10;j++)b.box(steel,trim,5,1.03+j*.32,2.86-j*.62,.041,1.62,.041)
+   for(let j=0;j<4;j++)b.box(wood,0xc48649,j*1.03-1.46,3.71,-5.7,.89,.58,.67)
+   b.box(lit,0x91fdea,-6.14,1.541,-3,1.748,.28,.05)
+   b.plane(lettering('LIFT','#164a55'),0xffffff,-6.1,2.182,-2.97,1.69,.55)
+   b.plane(lettering('SKY CLUB','#364154'),0xffffff,0,5.189,-6.77,5.7,1.3)
+ }else if(idx===12||idx===18){
+   for(let s of [-1,1]){
+     b.box(steel,0x384556,s*5,1.23,.63,2.81,2.46,1.23)
+     for(let k=0;k<3;k++)for(let j=0;j<3;j++){
+       b.box(steel,0x9ca9ab,s*5+k*.91-.91,.49+j*.75,1.26,.842,.69,.044)
+       b.box(steel,0xffd877,s*5+k*.91-.91,.49+j*.75,1.32,.122,.055,.091)
+     }
+     block(s*5,.63,2.9,1.36)
+   }
+   b.add(new T.TorusGeometry(1.28,.154,12,48),steel,0xf4d093,0,1.68,-5.43)
+   b.cylinder(steel,0x11283a,0,.6,-1,.81,1.2)
+   b.add(new T.OctahedronGeometry(.419),lit,color(0x43fada).multiplyScalar(2.4),0,1.667,-1)
+   block(0,-1,1.37,1.37)
+ }else if(style===0||style===5){
   b.box(plain,theme,0,.018,1,7.63,.036,4.646)
   b.box(plain,cream,0,.047,1,7.2,.024,4.226)
   sofa(-3.62,.02,3.183);sofa(3.62,.02,3.183);sofa(-3.62,3.346,3.183,pi);sofa(3.62,3.346,3.183,pi)
@@ -119,4 +132,3 @@ function getRoom(idx){
  }
  b.finish(p,false);let res={p,obstacles,cx,cz};rooms.set(idx,res);return res
 }
-

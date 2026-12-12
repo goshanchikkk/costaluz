@@ -9,9 +9,9 @@ const assets = {}
 for (const name of fs.readdirSync('assets').filter(f => f.endsWith('.jpg')).sort()) {
   assets[name.slice(0, -4)] = 'data:image/jpeg;base64,' + base64('assets/' + name)
 }
-const scripts = ['base', 'models', 'city', 'room', 'play', 'film', 'photo', 'ui']
+const scripts = ['base','faces', 'models', 'city', 'districts', 'room', 'doors', 'play', 'climate','citizens','mobility','events', 'film', 'photo','phone','controls','locale','ui']
 const code = [
-  source('share.js'),
+  source('share.js'),source('accounts.js'),
   'import * as T from "three";',
   'async function start(){',
   ...scripts.map(name => source(name + '.js')),
@@ -30,7 +30,7 @@ for (const font of ['oswald', 'manrope']) {
     fonts += '@font-face{font-family:' + font + ';font-weight:100 900;unicode-range:' + range + ';src:url(data:font/woff2;base64,' + base64(file) + ') format("woff2")}\n'
   }
 }
-const licenses = [source('fflate-license.txt'), ...['three', '@fontsource/oswald', '@fontsource/manrope'].map(p => read('node_modules/' + p + '/LICENSE'))].join('\n')
+const licenses = [source('fflate-license.txt'), ...['three','hash-wasm', '@fontsource/oswald', '@fontsource/manrope'].map(p => read('node_modules/' + p + '/LICENSE'))].join('\n')
 const template = source('shell.html.in')
   .replace('/*styles*/', () => source('style.css'))
   .replace('/*fonts*/', () => fonts)

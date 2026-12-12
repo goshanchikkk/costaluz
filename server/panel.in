@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Costa Luz · Администрирование</title>
+<style>body{background:#101f2a;color:#ecf4fa;max-width:1180px;margin:6vh auto;padding:0 20px;font:15px system-ui}
+strong,h1{color:#ffcb54}input,select,button{font:inherit;border:1px solid #fff3;border-radius:8px;background:#193644;color:white;max-width:100%;margin:4px;padding:10px}
+button{color:#85f3cb;cursor:pointer}pre,article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-bottom:1px solid #ffffff27;padding:12px}
+#status{color:#ffda8b}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:20px}a{color:inherit}</style>
+<h1>COSTA LUZ / Город</h1><strong id="active"></strong> · <a href="/owner">Подтвердить 2FA</a> <button id="leave">Выйти</button>
+<p id="status" role="alert"></p>
+<form id="search"><input id="q" placeholder="Логин или ID"><button>Найти</button></form>
+<section><div><h2>Игроки</h2><button id="prev">←</button><button id="next">→</button><div id="players"></div></div>
+<div><h2>Действие</h2><form id="edit">
+<label>ID игрока <input id="uid" size="36" placeholder="Пусто для общей рассылки"></label><br>
+<select id="op"><option value="notify">Уведомление</option><option value="balance">Задать баланс</option><option value="item">Выдать предмет</option><option value="vehicle">Выдать машину</option><option value="remove">Изъять машину</option><option value="ban">Блокировать</option><option value="unban">Разблокировать</option><option value="event">Начать событие</option><option value="stop">Завершить событие</option></select>
+<input type="number" min="0" max="1000000000" id="amount" value="0" aria-label="Количество"><input id="text" maxlength="240" placeholder="Текст или код предмета">
+<p>Число задаёт новый баланс, номер машины от 0 до 3 или бонус за доставку от 0 до 5000. Предметы включают runner, power, ocean, white, cyan. Для события укажите название. Событие действует на весь город.</p>
+<button>Применить</button></form>
+<h2>События</h2><pre id="events"></pre>
+<h2>Журнал и ошибки</h2><pre id="log"></pre></div></section>
+<script>
+const $=id=>document.getElementById(id)
+let page=0
+async function api(route,body){
+ const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Costa':'1'},body:JSON.stringify(body)})
+ if(!res.ok){$('status').textContent='Ошибка '+res.status+' · Проверьте данные и срок действия 2FA';throw Error(res.status)}
+ return res.json()
+}
+async function refresh(){
+ const data=await api('admin/list',{q:$('q').value,page})
+ $('active').textContent='В игре за 2 минуты — '+data.active
+ $('players').replaceChildren()
+ for(const p of data.players){
+  const card=document.createElement('article'),button=document.createElement('button')
+  card.textContent=p.login+(p.banned?' · БЛОК':'')+' · '+p.cash+' $\n'+p.id+'\n'+p.created+'\nГлава '+p.chapter+'  '+JSON.stringify(p.stats)+'\n'+p.items+' · Авто '+p.vehicles+'\n'
+  button.textContent='Выбрать';button.onclick=()=>{$('uid').value=p.id;$('uid').focus()}
+  card.append(button);$('players').append(card)
+ }
+ $('events').textContent=data.events.map(e=>e.created+' '+(e.active?'●':'○')+' '+e.text+' +'+e.bonus).join('\n')
+ $('log').textContent=data.records.map(r=>[r.created,r.kind,r.actor,r.target,r.detail].join(' ')).join('\n\n')
+}
+$('prev').onclick=()=>{page=Math.max(0,page-1);refresh()}
+$('next').onclick=()=>{page++;refresh()}
+$('search').onsubmit=e=>{e.preventDefault();page=0;refresh()}
+$('edit').onsubmit=async e=>{
+ e.preventDefault()
+ let body={op:$('op').value,amount:+$('amount').value,text:$('text').value,player:$('uid').value.trim()||null}
+ if(!confirm($('op').selectedOptions[0].textContent+' · '+(body.player||'Весь город')+'?'))return
+ await api('admin/change',body);$('status').textContent='Готово';refresh()
+}
+$('leave').onclick=async()=>{await api('logout',{});location.replace('/')}
+refresh()
+</script></html>

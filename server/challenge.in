@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Costa Luz · Владелец</title>
+<style>body{background:#10232d;color:#fff4db;font:18px system-ui;max-width:380px;margin:12vh auto;padding:24px}input,button{padding:14px;border:0;border-radius:8px;font:inherit;width:100%;margin:12px 0;box-sizing:border-box}button{background:#ffca52}</style>
+<h1>Costa Luz</h1><form>Код из приложения-аутентификатора<input required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"><button>Открыть панель</button></form><p></p>
+<script>
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const res=await fetch('/api/verify',{method:'POST',headers:{'X-Costa':'1','Content-Type':'application/json'},body:JSON.stringify({otp:document.querySelector('input').value})})
+ if(res.ok)location.replace('/admin')
+ else document.querySelector('p').textContent='Код не принят. Дождитесь следующего кода или войдите заново.'
+}
+</script></html>

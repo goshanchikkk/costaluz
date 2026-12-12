@@ -4,11 +4,17 @@ let seed=450
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const range=(a,b)=>mix(a,b,random()),pick=a=>a[floor(random()*a.length)],dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const data={cash:1250,found:[],visited:[],owned:['scarlet','stock'],wear:'scarlet',paint:'stock',sound:true,q:1,jobs:0}
-try{Object.assign(data,JSON.parse(localStorage.getItem('costaluz.save.v2')||'{}'))}catch{}
-function save(){try{localStorage.setItem('costaluz.save.v2',JSON.stringify(data))}catch{}}
+const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
+Object.assign(data,{q:mobile?0:1,lang:language,fps:mobile?30:60,sensitivity:1,scale:1,flip:false,radio:0,avatar:0},await authenticate())
+function save(){
+ const o=who()
+ data.location={x:o.x,z:o.z,dir:cameraTurn,height:floorY}
+ data.pov=pov;data.hour=hour;data.climate=climate;data.stars=stars;data.task=mission
+ return persist(data)
+}
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})
 document.body.prepend(renderer.domElement)
-const canvas=renderer.domElement,world=new T.Scene(),room=new T.Scene(),cam=new T.PerspectiveCamera(61,1,.055,720)
+const canvas=renderer.domElement,world=new T.Scene(),cam=new T.PerspectiveCamera(61,1,.055,720)
 let active=world,inside=null,mode='menu',time=0,dirty=true,elapsed=0
 const pathLight=v(.55,.202,-1).normalize()
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
@@ -20,7 +26,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-43,right:43,top:43,bottom:-43,near:.5,far:198})
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.028;sun.shadow.bias=-.0001;sun.shadow.radius=1.36
 const tex={},loader=new T.TextureLoader()
-await Promise.all([...Object.keys(ASSETS).map(async name=>{const t=await loader.loadAsync(ASSETS[name]);tex[name]=t
+await Promise.all([...Object.keys(ASSETS).filter(n=>n!=="cover").map(async name=>{const t=await loader.loadAsync(ASSETS[name]);tex[name]=t
  if(!name.endsWith('_n'))t.colorSpace=T.SRGBColorSpace
  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy())}),document.fonts.load('700 36px oswald','АBC'),document.fonts.load('700 18px manrope','АBC')])
 const std=(options={})=>new T.MeshStandardMaterial(options),flat=(options={})=>new T.MeshBasicMaterial(options)
@@ -67,9 +73,9 @@ void main(){
 sky.renderOrder=-50;world.add(sky)
 tex.sky.mapping=T.EquirectangularReflectionMapping
 world.environment=tex.sky;world.environmentIntensity=.37
-room.environment=tex.sky;room.environmentIntensity=.3
+
 function resize(){
- let w=innerWidth,h=innerHeight;renderer.setPixelRatio(min([.82,1.25,2][data.q],devicePixelRatio*(data.q===2?1.27:1),sqrt([1000000,2350000,4150000][data.q]/(w*h))));renderer.setSize(w,h)
+ let w=innerWidth,h=innerHeight;renderer.setPixelRatio(min([.75,1,1.25,1.65][data.q],devicePixelRatio*(data.q===3?1.27:1),sqrt([760000,1540000,2350000,4150000][data.q]/(w*h))));renderer.setSize(w,h)
  cam.aspect=w/h;cam.updateProjectionMatrix();renderer.shadowMap.enabled=data.q!==0
  dirty=true
 }
@@ -128,4 +134,3 @@ function lettering(label,bg='#16343c',fg='#ffffff',type=0){
  })
  let m=std({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.81});labels.set(k,m);return m
 }
-

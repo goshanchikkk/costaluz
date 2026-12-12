@@ -63,9 +63,9 @@ function mirrorStreet(w,h){
  const pl=who(),need=!inside&&pl.x<188
  wetActive.value=0
  if(!need)return
- const res=data.q===2?.55:.39
+ const res=data.q>=2?.55:.39
  wetView.setSize(max(1,round(w*res)),max(1,round(h*res)))
- floorCam.fov=cam.fov;floorCam.aspect=cam.aspect;floorCam.near=.11;floorCam.far=data.q===2?195:132
+ floorCam.fov=cam.fov;floorCam.aspect=cam.aspect;floorCam.near=.11;floorCam.far=data.q>=2?195:132
  floorCam.updateProjectionMatrix()
  cam.getWorldDirection(floorDirection);floorDirection.y*=-1
  floorCam.position.copy(cam.position);floorCam.position.y=-cam.position.y-.081
@@ -77,7 +77,7 @@ function mirrorStreet(w,h){
  renderer.setRenderTarget(wetView);renderer.render(world,floorCam)
  renderer.shadowMap.autoUpdate=auto
  sky.scale.setScalar(1);sky.position.copy(cam.position)
- wetActive.value=1
+ wetActive.value=.66+rain*.34
 }
 const focusSun={value:new T.Vector3()},hdrView=fpTarget(true)
 hdrView.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
@@ -232,7 +232,7 @@ function expose(){
   renderer.setRenderTarget(null);renderer.render(active,cam);return
  }
  const w=canvas.width,h=canvas.height,photo=mode==='photo',poster=mode==='menu'||(mode==='help'&&previous==='menu')
- const msaa=min(msaaLimit,data.q===2?4:2)
+ const msaa=min(msaaLimit,data.q>=2?4:2)
  if(sampleCount!==msaa){hdrView.dispose();hdrView.samples=sampleCount=msaa}
  hdrView.setSize(w,h)
  for(let target of [bright,nearGlow,scatter,wideGlow,glare]){
@@ -246,7 +246,7 @@ function expose(){
  sc.set(sc.x*.5+.5,sc.y*.5+.5,!inside&&sc.z<1?clamp(min(sc.x+1,sc.y+1,1-sc.x,1-sc.y)*5):0)
  cameraInfo.value.set(cam.near,cam.far,cam.aspect,h*.5/Math.tan(cam.fov*pi/360))
  const point=who()
- let focus=poster?8.04:photo?cam.position.distanceTo(v(point.x,held?.79:1.04+hero.h,point.z)):inside?5.8:43
+ let focus=poster?8.04:photo?cam.position.distanceTo(v(point.x,floorY+(held?.79:1.04+hero.h),point.z)):inside?5.8:43
  params.value.set(focus,poster?1.38:photo?photoBlur:inside?.49:.57,held&&mode==='game'?clamp((abs(held.speed)-12)/27):0,(inside?1.043:1.)*(photo?pow(2,photoEV):1))
  screenPass(extractHighlights,bright)
  soften(bright,nearGlow,1,0);soften(nearGlow,bright,0,1)

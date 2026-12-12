@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzE1MjkzNCIvPjxwYXRoIGZpbGw9IiNmZmNhNTIiIGQ9Ik0xMCAzNWEyMiAyMiAwIDEgMSA0NCAwek04IDM4aDQ4bC0zIDVIMTF6TTE0IDQ2aDM2bC02IDVIMjB6Ii8+PC9zdmc+">
 <title>Costa Luz — Город у океана</title>
 <style>
 /*styles*/</style></head>
 <body>
+<div id="gate" hidden><form id="credentials"></form></div>
+<div id="saveAlert" hidden></div>
+<div id="movie" hidden><div id="movieTitle"></div><div id="caption"></div><button id="skip">Пропустить →</button></div>
 <div id="shade"></div>
 <div id="front" hidden>
  <div id="frontContent">
@@ -17,16 +20,17 @@
    <button id="help" class="option">Управление <kbd>H</kbd></button>
   </div>
  </div>
- <div id="frontFoot"><div class="tools"><button id="quality"></button><button id="sound"></button><button id="full">На весь экран</button></div><div>Открытый мир &nbsp; / &nbsp; Версия 1.2</div></div>
+ <div id="frontFoot"><div class="tools"><button id="quality"></button><button id="sound"></button><button id="full">На весь экран</button></div><div>Открытый мир &nbsp; / &nbsp; Версия 1.3</div></div>
 </div>
 <div id="hud" hidden>
  <div id="account"><span id="coins"></span><span class="amount" id="balance"></span></div>
+ <aside id="readout"><span id="clock"></span><span id="wanted"></span><div id="health"><div id="hp"></div></div></aside>
  <div id="nav"></div><div id="compass" hidden><span id="north">↑</span><span id="meters"></span></div>
  <canvas width="380" height="380" id="minimap"></canvas><div id="location"></div>
- <div id="tip"></div><div id="speed" hidden><span id="vname"></span><b id="kph">0</b> км/ч<div id="speedline"><div id="speedfill"></div></div></div>
- <div id="prompt"></div><div id="toast"></div>
+ <div id="tip"></div><div id="speed" hidden><span id="vname"></span><b id="kph">0</b> км/ч<div id="dashboard"></div><div id="speedline"><div id="speedfill"></div></div></div>
+ <div id="ambient" hidden></div><div id="driver" hidden><div id="wheel">⊕</div><div id="dials"></div></div><div id="prompt"></div><div id="toast"></div>
 </div>
-<section hidden id="studio" aria-label="Фоторежим">
+<div hidden id="touch"></div><section hidden id="studio" aria-label="Фоторежим">
 <header><b>Фоторежим</b><small>Поворот мышью с зажатой левой кнопкой · Зум колёсиком</small><button id="finish">Назад &nbsp; Esc</button></header>
 <footer>
 <button id="format" title="Изменить формат кадра">2.39 ∶ 1</button>
@@ -41,7 +45,7 @@
 <header><h2 id="shareTitle">Игра для друга</h2><button id="friendClose" aria-label="Закрыть" autofocus>×</button></header>
 <p id="friendResult"></p>
 <label for="friendMessage">Текст для сообщения</label>
-<textarea id="friendMessage" readonly>Держи Costa Luz! Распакуй архив на компьютере, открой CostaLuz.html в Chrome или Edge и нажми «Играть». Нажми E, чтобы сесть в красную машину.</textarea>
+<textarea id="friendMessage" readonly>Держи Costa Luz! Распакуй архив на компьютере, открой CostaLuz.html в Chrome или Edge и создай свой профиль. Нажми E, чтобы сесть в красную машину.</textarea>
 <footer><button id="friendCopy" class="smallbtn">Скопировать текст</button><button id="friendRetry" class="smallbtn">Скачать ещё раз</button></footer>
 </dialog>
 <script>/*game*/</script>

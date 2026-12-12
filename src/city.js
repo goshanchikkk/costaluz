@@ -142,16 +142,31 @@ function windows(b,m,x,y,z,w,h,n,f,ry=0){
  for(let j=0;j<4;j++)attr.setXY(j,attr.getX(j)*n,attr.getY(j)*f)
  b.add(g,m,0xffffff,x,y,z,w,h,1,ry)
 }
+const extraStores=[
+ ['BANCO AURORA','Банк','#173649','#ffd18a',0x867b75],['CIVIL','Участок','#20416a','#dbf3ff',0xa8bec7],['MOTOR 24','АЗС','#093b3a','#9bfdaa',0xe8c999],['SOL MALL','Торговый центр','#44274e','#ffda7c',0xe7deda],['PUERTO','Ресторан','#943849','#ffdaaf',0xf3cb98],['CASA MAR','Вилла','#78614a','#fff2c8',0xe7d5be],
+ ['BANCO MAREA','Банк','#23453c','#8affdc',0xc2ded3],['ASTRA','Завод','#473c3c','#ff904a',0x967b71],['PALM HEIGHTS','Отель','#322947','#fac6ed',0x858ba5],['CASA PINO','Вилла','#1a4742','#c2ecdf',0xc3916b]]
 const places=[
  ['MIRAGE','Отель','#124450','#ffe6ab',0xe8dbbf],['PACÍFICO','Кафе','#a34732','#ffeab7',0xf3b599],['VOLT','Автосалон','#23202e','#ffba45',0x839da0],['LA OLA','Магазин сёрфинга','#008476','#e5ffbd',0x91dad3],['NORTE','Галерея','#e3dcd4','#1f343f',0xede7dc],['LAGO','Апартаменты','#3f586a','#f4e3b4',0xdccda4],['SOLANA','Отель','#843350','#ffdeba',0xefac9e],['MANGO','Кафе','#f6a836','#251b26',0xffda8c],['APEX','Автосалон','#2a4159','#98ebfb',0xa8becd],['ORILLA','Магазин сёрфинга','#dc5040','#f8f3dd',0xefce9f],['ESTE','Галерея','#364156','#f2d5a5',0xebddcf],['VISTA','Апартаменты','#305353','#eeeeae',0xbeded9]
-]
+,...extraStores]
 function buildHouse(x,z,rot,w,d,idx,floors){
  let [name,kind,bg,fg,shade]=places[idx],style=idx%6,mat=facades[style],b=new Batch(),D=d/2,W=w/2,H=4.25+floors*3.24,white=0xfef5e1,trim=style===2||style===4?0x314454:white
- let dx=sin(rot),dz=cos(rot),pt={x:x+dx*(D+.25),z:z+dz*(D+.25),cx:x,cz:z,rot,dx,dz,idx,name,kind,id:houses.length}
+ let dx=sin(rot),dz=cos(rot),pt={x:x+dx*(D+.25),z:z+dz*(D+.25),cx:x,cz:z,rot,dx,dz,idx,name,kind,id:houses.length,w,d,W,D,H,loft:idx===0||idx===6||idx===20,bank:idx===12||idx===18}
  houses.push(pt);b.frame(x,z,rot)
- localBlock(b,0,0,w,d)
- b.box(style===1?brick:stucco,shade,0,2.03,0,w,4.06,d)
- b.box(stucco,shade,0,(H+4.05)/2,0,w-.12,H-4.05,d-.12)
+ // Ground-floor envelope has an actual door opening.
+ const wall=style===1?brick:stucco
+ b.box(wall,shade,0,2,-D+.12,w,4,.24)
+ for(const side of [-1,1]){
+  b.box(wall,shade,(W-.13)*side,2,0,.26,4,d)
+  b.box(wall,shade,(W+1.17)*.5*side,2,D-.15,W-1.17,4,.3)
+ }
+ b.box(wall,shade,0,3.664,D-.15,2.4,.74,.3)
+ const bottom=pt.loft?7.53:4.05
+ if(pt.loft)for(let k=0;k<4;k++){
+   const L=k%2?d:w,F=k%2?W:D
+   b.frame(x,z,rot+k*pi/2);b.box(stucco,shade,0,5.75,F-.16,L-.15,3.5,.22)
+ }
+ b.frame(x,z,rot)
+ if(H>bottom)b.box(stucco,shade,0,(H+bottom)/2,0,w-.12,H-bottom,d-.12)
  b.box(stucco,trim,0,H,0,w+.57,.35,d+.57)
  b.box(stucco,shade,0,H+.77,0,w*.42,1.37,d*.51)
  for(let j=0;j<2;j++)b.box(steel,0x767886,w*.18-j*5,H+1.67,1.5,1.55,.65,1.54)
@@ -182,7 +197,7 @@ function buildHouse(x,z,rot,w,d,idx,floors){
   }
   for(let s of [-1,1])b.box(stucco,shade,s*(L/2-.224),H/2+2.16,F,.55,H-4.164,.4)
  }
- b.frame(x,z,rot);b.box(plain,trim,0,4.031,0,w+1,.37,d+1)
+ b.frame(x,z,rot);if(!pt.loft)b.box(plain,trim,0,4.031,0,w+1,.37,d+1)
  for(let s of [-1,1]){
   windows(b,facades[(style+1)%6],s*(W*.5+.52),1.983,D+.026,W-2.06,3.11,3,1)
   b.box(plain,trim,s*(W*.5+.52),.277,D+.116,W-1.934,.48,.3)
@@ -196,9 +211,16 @@ function buildHouse(x,z,rot,w,d,idx,floors){
   }
   if(style===0||style===5||style===4)hedge(b,s*(W*.5+.97),D+.994,W-3.496,1.07,.83)
  }
- b.box(steel,0x302126,0,1.668,D+.06,2.362,3.337,.146)
- b.box(glass,0x57727a,0,1.63,D+.155,2.073,3.146,.089)
- for(let s of [-1,1]){b.box(steel,0xccb28b,s*.054,1.555,D+.232,.056,3.114,.061);b.box(steel,0xffd883,s*.168,1.29,D+.291,.048,.574,.084)}
+ pt.doors=[]
+ for(let side of [-1,1]){
+  let node=group(world);node.rotation.y=rot
+  const leaf=new Batch()
+  leaf.box(glass,0x547786,0,1.61,0,1.15,3.22,.065)
+  for(const a of [-1,1])leaf.box(steel,0xc0ad8e,a*.555,1.603,0,.048,3.216,.094)
+  leaf.box(steel,0xecc17f,-side*.41,1.34,.044,.048,.8,.099)
+  leaf.box(lit,0x77ffd3,0,1.76,.051,1.112,.023,.02)
+  leaf.finish(node,false);pt.doors.push({node,side})
+ }
  b.box(plain,0x202c36,0,3.773,D+.62,6.58,1.353,1.451)
  b.plane(lettering(name,bg,fg),0xffffff,0,3.799,D+1.353,6.438,1.223)
  b.box(lit,color(0xffcf85).multiplyScalar(3.2),0,3.096,D+1.19,6.396,.026,.105)
@@ -209,7 +231,19 @@ function buildHouse(x,z,rot,w,d,idx,floors){
   for(let s of [-1,1])b.plane(sign,0xffffff,W-.173+s*.168,6.73,D+1.926,3.863,.952,s*pi/2)
  }
  b.shadow(0,.022,D,w*1.63,3.82);b.shadow(0,.023,-D,w*1.55,3.45)
- b.finish(world)
+ if(idx===17||idx===21){
+   const roofColor=idx===17?0xa64c31:0x343e36
+   for(let sign of [-1,1])b.box(plain,roofColor,0,H+1.15,D*.52*sign,w+1.95,.32,D+1.44,0,sign*.282)
+   for(let j=0;j<7;j++)b.box(wood,0xffd5a5,W-1,2.96,1.44+D+j*.43,.21,.23,4.38)
+ }else if(floors>=9){
+  let light=color(idx%2?0x67ebff:0xff569b).multiplyScalar(3.9)
+  for(let sign of [-1,1])b.box(lit,light,(W-.2)*sign,H/2+2,D+.46,.109,H-4,.1)
+  b.box(lit,light,0,H+.31,0,w+.33,.121,d+.36)
+  b.cylinder(steel,0x536273,0,H+3.26,0,.1,6.52)
+  b.ball(lit,0xff2312,0,H+6.6,0,.22,.23,.22)
+ }
+ pt.exterior=b.finish(world)
+ return pt
 }
 
 let parks=[],mark=0xf2eee3,center=0xe7ac4e
@@ -248,6 +282,9 @@ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
    if(i===3&&j===2&&m===1&&n===-1){idx=0;f=7}
    if((i===2||i===1)&&j===1){idx=pick([0,2,4,5,8,10]);f=floor(range(8,17))}
    if(i===0&&j===3){f=2;idx=pick([5,11,7,9])}
+   if(i===3&&j===2&&m===-1&&n===1)idx=12
+   if(i===2&&j===2&&m===1&&n===-1)idx=13
+   if(i===1&&j===1)f+=9
    buildHouse(x,z,r,w,dep,idx,f)
   }
  }
@@ -282,15 +319,11 @@ for(let j=0;j<4;j++){
  b.frame(0,0,r)
  b.plane(pavement,pavementColor,0,0,153.62,313.38,6.85,0,-pi/2)
  b.box(plain,0xcac9c3,0,-.045,150.27,313.73,.131,.15)
- if(j!==1){
-  b.box(stucco,0xe5d5bf,0,.298,156.435,313.64,.604,.783)
-  b.box(steel,0x535156,0,.984,156.415,313.63,.078,.078)
-  for(let k=-156;k<=156;k+=4)b.box(steel,0x44424a,k,.765,156.435,.088,.498,.088)
- }
+ if(j===2)for(let k=-155;k<=155;k+=2)if(![0,144,-144].some(x=>abs(k-x)<9))b.box(stucco,0xe5d5bf,k,.29,156.435,2,.61,.66)
  b.frame()
  for(let n=-143;n<=143;n+=18){
   let x=152.81*sin(r)+n*cos(r),z=152.81*cos(r)-n*sin(r)
-  palm(b,x,z,range(.91,1.45));if((n+143)%36===0)bench(b,x+cos(r)*4,z-sin(r)*4,r)
+  if(j===1||lanes.every(a=>abs(a-n)>7))palm(b,x,z,range(.91,1.45));if((n+143)%36===0)bench(b,x+cos(r)*4,z-sin(r)*4,r)
  }
  b.finish(world)
 }
@@ -324,7 +357,7 @@ for(let z of [-96,8,104]){
 const yachts=[]
 for(let i=0;i<29;i++){
  let ang=i*TAU/29,r=range(241,329),b=new Batch(),yaw=range(0,TAU)
- let anchor=group(world,sin(ang)*r,0,cos(ang)*r)
+ let anchor=group(world,244+abs(sin(ang)*r)*.64,0,cos(ang)*r*1.25)
  anchor.rotation.order='YXZ';anchor.rotation.y=yaw;yachts.push(anchor)
  const profile=[[-5.58,.025,1.29],[-3.61,1.03,.96],[-1.16,1.57,.82],[1.68,1.63,.8],[4.12,1.31,.831],[4.15,0,.84]]
  for(let side of [-1,1]){
@@ -427,7 +460,7 @@ for(let c of autos)if(c.route){
  nCar++
 }
 
-const player=person(world,true)
+let player=person(world,true,data.avatar)
 for(let i=0;i<30;i++){
  let x=i<6?135.54+(i%2?.28:-.24):i<10?154.64:pick(lanes)+pick([-8.95,9.02]),z=range(-139,139),dir=i%2?1:-1
  let fig=person(world,false,i);fig.node.position.set(x,0,z);fig.node.rotation.y=dir>0?pi:0
@@ -444,4 +477,3 @@ const goalRing=group(world),markerMat=flat({transparent:true,opacity:.88,color:0
 mesh(new T.RingGeometry(1.71,1.878,54),markerMat,goalRing).rotation.x=-pi/2
 let arrow=mesh(new T.ConeGeometry(.54,.91,4),markerMat,goalRing);arrow.rotation.z=pi
 goalRing.visible=false
-

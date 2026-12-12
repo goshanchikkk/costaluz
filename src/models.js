@@ -208,7 +208,9 @@ const coatMat=std(), printMat=new T.MeshStandardMaterial({map:drawtex(256,256,(c
 function person(parent,isPlayer=false,index=0){
  const node=group(parent),pelvis=group(node,0,.926,0),spine=group(pelvis),head=group(spine,0,.604,-.03),b=new Batch()
  let skin=isPlayer?0xad6241:pick([0x784027,0xde9571,0xc88955,0x835239]),hair=0x241914,denim=pick([0x233145,0x2a292c,0x343b44]),coat=isPlayer?coatMat:plain,col=isPlayer?0xffffff:pick([0xffc33f,0x28ada6,0x1e4354,0xe56c55,0xf9eddc,0x697bcb]),cream=0xffeed9
- let man=isPlayer||index%3!==2
+ if(!isPlayer){skin=swatches[index%30];col=[0x174354,0x324855,0xb1a9ad,0x292a32,0xc2bdb2,0xa94a35,0x9f9368,0x4a617b,0x3e8479][index%9]}
+ if(isPlayer&&index)skin=swatches[index]
+ let man=index%3!==2
  taper(b,plain,denim,[[-.062,.137,.089],[.015,.171,.128,.012],[.112,.16,.104]])
  b.finish(pelvis)
  taper(b,coat,col,[[.036,.16,.11],[.065,.169,.118],[.086,.164,.119],[.101,.188,.132],[.136,.174,.134],[.155,.187,.134],[.25,.182,.129],[.346,.205,.135,-.004],[.432,.234,.143,-.007],[.485,.241,.124,-.006],[.521,.184,.109],[.545,.092,.084,-.014]],22)
@@ -221,6 +223,7 @@ function person(parent,isPlayer=false,index=0){
   taper(b,plain,cream,[[.049,.171,.122],[.062,.174,.122]])
  }
  b.finish(spine)
+ if(isPlayer&&!index){
  taper(b,plain,skin,[[.004,.046,.078,-.061],[.041,.083,.094,-.046],[.101,.101,.116,-.02],[.181,.102,.107,-.011],[.232,.091,.092],[.256,.057,.066]],18)
  b.ball(plain,hair,0,.168,.026,.117,.127,.118)
  b.ball(plain,hair,0,.105,.069,.085,.064,.062)
@@ -232,7 +235,24 @@ function person(parent,isPlayer=false,index=0){
  }
  b.box(plain,black,0,.134,-.136,.047,.009,.009)
  b.box(plain,0x612f28,0,.06,-.136,.049,.005,.006)
- if(isPlayer||index%4===1){
+ }else{
+   const i=index%30
+   const shade=[4,7,13,22,24,28].includes(i)?0x766050:[11,25].includes(i)?0xb5834f:i===20?0x7d3523:0x261915
+   b.ball(plain,skin,0,.118,.008,.102,.127,.106)
+   for(let side of [-1,1]){
+    b.ball(plain,skin,side*.102,.109,-.007,.019,.036,.023)
+    if(i%3===2||i===1)b.add(new T.TorusGeometry(.022,.004,6,16),steel,0xffd079,side*.117,.065,-.022)
+   }
+   if(![10,28].includes(i)){
+    b.ball(plain,shade,0,.198,.018,.116,.087,.138)
+    b.ball(plain,shade,0,.139,.081,.101,.098,.064)
+    if([0,2,5,9,12,16,17,19,20,24,29].includes(i))
+     for(let k=0;k<17;k++)b.ball(plain,shade,.092*sin(k*2.39),.231+.016*cos(k*4),.097*cos(2.39*k),.043,.051,.041)
+    if(!man||i===24||i===6)for(let k=-4;k<5;k++)b.ball(plain,shade,.106*sin(k*.38),.107,.11*cos(k*.38),.039,.141+(i%4)*.021,.052)
+   }
+   if(i%4===0)b.line(steel,0xeccd8a,-.095,-.057,-.102,.085,-.059,-.097,.009)
+ }
+ if(isPlayer&&!index||index===3){
   taper(b,plain,0x1b2532,[[.164,.125,.141,-.004],[.19,.128,.146,-.003],[.237,.116,.133],[.272,.079,.094],[.284,.034,.044]],24)
   b.ball(plain,0x1b2532,0,.17,-.141,.129,.014,.107)
   b.ball(plain,0x303743,0,.285,0,.013,.008,.013)
@@ -264,7 +284,9 @@ function person(parent,isPlayer=false,index=0){
  }
  if(!man)node.scale.set(.86,.95,.9);else node.scale.set(1.055,1,1.04)
  b.shadow(0,.023,0,1.1,.95);b.finish(node,false,false)
- return {node,pelvis,head,spine,joints,phase:0,pace:0}
+ let figure={node,pelvis,head,spine,joints,phase:0,pace:0}
+ if(!isPlayer||index){sculpt(figure,index);node.scale.multiplyScalar(.94+index%7*.019)}
+ return figure
 }
 function animateHuman(o,speed,dt,jump=0){
  let k=o.pace=smooth(o.pace,clamp(speed/2),13,dt),run=clamp((speed-2.7)/3.3),p=o.phase+=dt*(7+run*4.3)*clamp(speed/1.76)

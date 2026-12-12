@@ -10,7 +10,7 @@ function toggleStudio(){
  returnView={yaw:cameraTurn,tilt,fly,mode}
  if(held){cameraTurn-=.67;tilt=.021}else tilt=.027
  photoFov=inside?59:held?37:43
- mode='photo';keys={};mouseDrag=false;updateSound()
+ mode='photo';$('touch').hidden=true;keys={};mouseDrag=false;updateSound()
  $('hud').hidden=$('overlay').hidden=true
  $('focusTools').hidden=!hasFilm()
  studio.hidden=false;canvas.style.cursor='grab'
@@ -42,6 +42,7 @@ function snapshot(){
  crop.width=wide?min(canvas.width,round(canvas.height*2.39)):canvas.width
  crop.height=wide?min(canvas.height,round(canvas.width/2.39)):canvas.height
  crop.getContext('2d').drawImage(canvas,floor((canvas.width-crop.width)/2),floor((canvas.height-crop.height)/2),crop.width,crop.height,0,0,crop.width,crop.height)
+ rememberPhoto(crop)
  crop.toBlob(file=>{
   snap.disabled=false
   if(!file)return

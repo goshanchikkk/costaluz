@@ -20,3 +20,8 @@ for (const name of textures) {
   assert.ok(game.includes(read('assets/' + name).toString('base64')), name)
 }
 console.log('Verified portable page, ZIP, relative links, fonts and', textures.length, 'textures')
+assert.match(game,/id="credentials"/)
+assert.match(game,/id="touch"/)
+assert.ok(!game.includes('window.regression') && !game.includes('name="costa-api"'))
+assert.ok(!game.includes('OWNER_TOTP_SECRET') && !game.includes('DATABASE_URL'))
+assert.equal(JSON.parse(read('package.json')).version, '1.3.0')
